@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Pengolah Angka — Materi Interaktif Lengkap</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080810;
+    --surface: #10101c;
+    --surface2: #181828;
+    --surface3: #1e1e32;
+    --accent: #6ee7b7;
+    --accent2: #818cf8;
+    --accent3: #fb923c;
+    --accent4: #f472b6;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-soft: #94a3b8;
+    --border: rgba(110,231,183,0.12);
+    --border2: rgba(129,140,248,0.15);
+  }
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+
+    line-height: 1.6;
+  }
+
+
+
+  /* CURSOR — hanya aktif di desktop (pointer: fine = mouse fisik) */
+  .cursor, .cursor-ring { display: none; }
+  @media (pointer: fine) {
+    body { cursor: none; }
+    a, button { cursor: none; }
+    .cursor {
+      display: block; width:10px; height:10px;
+      background:var(--accent); border-radius:50%;
+      position:fixed; pointer-events:none;
+      z-index:9999; mix-blend-mode:difference;
+    }
+    .cursor-ring {
+      display: block; width:34px; height:34px;
+      border:1.5px solid var(--accent); border-radius:50%;
+      position:fixed; pointer-events:none;
+      z-index:9998; mix-blend-mode:difference;
+      transition: width .2s, height .2s, border-color .2s;
+    }
+  }
+
+  /* NOISE */
+  body::after { content:'';position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:.025;pointer-events:none;z-index:200; }
+
+  /* HERO */
+  .hero { min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;padding:5rem 2rem;text-align:center;overflow:hidden; }
+  .hero-grid { position:absolute;inset:0;background-image:linear-gradient(rgba(110,231,183,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(110,231,183,0.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 75% 75% at 50% 50%,black,transparent); }
+  .hero-glow { position:absolute;width:700px;height:700px;background:radial-gradient(circle,rgba(110,231,183,0.055) 0%,transparent 65%);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);animation:pulseG 5s ease-in-out infinite; }
+  .hero-glow2 { position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(129,140,248,0.04) 0%,transparent 65%);border-radius:50%;top:25%;left:72%;animation:pulseG2 7s 2s ease-in-out infinite; }
+  @keyframes pulseG { 0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(1);}50%{opacity:1;transform:translate(-50%,-50%) scale(1.12);} }
+  @keyframes pulseG2 { 0%,100%{opacity:.5;transform:scale(1);}50%{opacity:1;transform:scale(1.1);} }
+  .badge { display:inline-flex;align-items:center;gap:.5rem;padding:.35rem 1.1rem;border:1px solid var(--accent);border-radius:100px;font-family:'Space Mono',monospace;font-size:.68rem;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;margin-bottom:2rem;animation:fadeUp .8s ease both;position:relative;z-index:1; }
+  .badge-dot { width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 1.4s infinite; }
+  @keyframes blink { 0%,100%{opacity:1;}50%{opacity:.2;} }
+  .hero h1 { font-family:'Syne',sans-serif;font-size:clamp(2.8rem,8vw,6.5rem);font-weight:800;line-height:1;letter-spacing:-.03em;animation:fadeUp .8s .1s ease both;position:relative;z-index:1; }
+  .hl { color:var(--accent);position:relative;display:inline-block; }
+  .hl::after { content:'';position:absolute;bottom:-4px;left:0;right:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:left;animation:revealLine .7s 1.1s ease forwards; }
+  @keyframes revealLine { to{transform:scaleX(1);} }
+  .hero-desc { max-width:580px;margin:1.75rem auto 2.5rem;font-size:1.1rem;color:var(--text-muted);line-height:1.8;font-weight:300;animation:fadeUp .8s .2s ease both;position:relative;z-index:1; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);} }
+  .hero-stats { display:flex;gap:2.5rem;flex-wrap:wrap;justify-content:center;margin-bottom:3rem;animation:fadeUp .8s .3s ease both;position:relative;z-index:1; }
+  .stat-item { text-align:center; }
+  .stat-val { font-family:'Space Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--accent);display:block; }
+  .stat-label { font-size:.75rem;color:var(--text-muted);letter-spacing:.05em; }
+  .nav-pills { display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;animation:fadeUp .8s .4s ease both;position:relative;z-index:1; }
+  .nav-pill { padding:.55rem 1.2rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-muted);font-size:.8rem;cursor:pointer;transition:all .25s;text-decoration:none;font-family:'Space Mono',monospace;letter-spacing:.02em; }
+  .nav-pill:hover { border-color:var(--accent);color:var(--accent);background:rgba(110,231,183,0.06);transform:translateY(-2px); }
+
+  /* LAYOUT */
+  main { max-width:1140px;margin:0 auto;padding:0 2rem 10rem; }
+  .section { margin-bottom:7rem;opacity:0;transform:translateY(36px);transition:opacity .7s ease,transform .7s ease; }
+  .section.visible { opacity:1;transform:translateY(0); }
+  .section-header { display:flex;align-items:center;gap:1rem;margin-bottom:2.5rem; }
+  .section-num { font-family:'Space Mono',monospace;font-size:.7rem;color:var(--accent);border:1px solid var(--accent);padding:.2rem .6rem;border-radius:4px;letter-spacing:.08em; }
+  .section h2 { font-family:'Syne',sans-serif;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:700;letter-spacing:-.02em; }
+  .section-sub { font-size:1rem;color:var(--text-muted);margin-top:-.5rem;margin-bottom:2.5rem;max-width:700px;line-height:1.8; }
+  .divider { height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:5rem 0; }
+
+  /* DEFINITION */
+  .def-wrap { display:grid;gap:1.5rem; }
+  .definition-card { background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2.75rem;position:relative;overflow:hidden; }
+  .definition-card::before { content:'"';position:absolute;top:-30px;left:10px;font-family:'Syne',sans-serif;font-size:18rem;font-weight:800;color:rgba(110,231,183,0.035);line-height:1; }
+  .definition-card p { font-size:1.15rem;line-height:1.95;color:var(--text);font-weight:300;position:relative;z-index:1; }
+  .definition-card p strong { color:var(--accent);font-weight:500; }
+  .key-terms { display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem; }
+  .key-term { padding:.3rem .85rem;border:1px solid rgba(110,231,183,0.25);border-radius:6px;background:rgba(110,231,183,0.05);color:var(--accent);font-size:.8rem;font-family:'Space Mono',monospace;letter-spacing:.04em; }
+  .info-box { background:var(--surface2);border:1px solid var(--border2);border-left:3px solid var(--accent2);border-radius:10px;padding:1.25rem 1.5rem;margin-top:1.5rem;font-size:.95rem;color:var(--text-soft);line-height:1.8; }
+  .info-box strong { color:var(--accent2); }
+
+  /* FUNGSI */
+  .functions-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem; }
+transition:all .3s ease;position:relative;overflow:hidden; }
+  .func-card::before { content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(110,231,183,0.04),transparent);opacity:0;transition:opacity .3s; }
+  .func-card:hover { border-color:var(--accent);transform:translateY(-5px);box-shadow:0 24px 60px rgba(110,231,183,0.07); }
+  .func-card:hover::before { opacity:1; }
+  .func-icon { width:48px;height:48px;background:rgba(110,231,183,0.09);border-radius:10px;font-size:1.4rem;display:flex;align-items:center;justify-content:center;margin-bottom:1.2rem; }
+  .func-card h3 { font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:.65rem; }
+  .func-card p { font-size:.88rem;color:var(--text-muted);line-height:1.75; }
+font-family:'Space Mono',monospace;letter-spacing:.04em;display:flex;align-items:center;gap:.3rem;padding:0;transition:gap .2s; }
+  .func-more-btn:hover { gap:.6rem; }
+  .func-detail { display:none;margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);font-size:.83rem;color:var(--text-soft);line-height:1.8; }
+  .func-detail.open { display:block; }
+
+  /* APPS */
+  .apps-filter { display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.75rem; }
+  .filter-btn { padding:.38rem .95rem;border:1px solid var(--border);border-radius:100px;background:transparent;color:var(--text-muted);transition:all .2s;letter-spacing:.06em;text-transform:uppercase; }
+  .filter-btn.active,.filter-btn:hover { border-color:var(--accent2);color:var(--accent2);background:rgba(129,140,248,0.08); }
+  .apps-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem; }
+transition:all .3s;display:flex;flex-direction:column; }
+  .app-card:hover { border-color:var(--accent2);transform:translateY(-4px);box-shadow:0 18px 48px rgba(129,140,248,0.09); }
+  .app-emoji { font-size:2rem;margin-bottom:.75rem;display:block; }
+  .app-card h3 { font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:.4rem; }
+  .app-card p { font-size:.82rem;color:var(--text-muted);line-height:1.65;flex:1; }
+  .app-card-footer { display:flex;align-items:center;justify-content:space-between;margin-top:.9rem; }
+  .app-badge { padding:.15rem .55rem;border-radius:4px;font-size:.62rem;font-family:'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase; }
+  .badge-free { background:rgba(110,231,183,0.1);color:var(--accent);border:1px solid rgba(110,231,183,0.2); }
+  .badge-paid { background:rgba(251,146,60,0.1);color:var(--accent3);border:1px solid rgba(251,146,60,0.2); }
+  .badge-online { background:rgba(129,140,248,0.1);color:var(--accent2);border:1px solid rgba(129,140,248,0.2); }
+  .app-dev { font-size:.7rem;color:var(--text-muted);font-family:'Space Mono',monospace; }
+  .app-detail-toggle { background:none;border:none;cursor:none;font-size:.72rem;color:var(--accent2);font-family:'Space Mono',monospace;margin-top:.5rem;padding:0;letter-spacing:.04em;transition:opacity .2s; }
+  .app-detail-toggle:hover { opacity:.7; }
+  .app-extra { display:none;margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--border);font-size:.78rem;color:var(--text-soft);line-height:1.7; }
+  .app-extra.open { display:block; }
+
+  /* TABLE */
+  .table-wrap { overflow-x:auto;border-radius:14px;border:1px solid var(--border); }
+  table { width:100%;border-collapse:collapse; }
+  th { background:var(--surface2);font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);padding:1rem 1.25rem;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap; }
+  th:first-child { color:var(--accent); }
+  td { padding:.9rem 1.25rem;font-size:.88rem;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:rgba(255,255,255,0.02); }
+  .check { color:var(--accent);font-size:1rem; }
+  .cross { color:#f87171;font-size:1rem; }
+  .partial { color:var(--accent3);font-size:.85rem; }
+
+  /* MANFAAT */
+  .benefits-list { display:flex;flex-direction:column;gap:1rem; }
+  .benefit-item { display:flex;gap:1.5rem;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.75rem;transition:all .3s; }
+  .benefit-item:hover { border-color:var(--accent3);transform:translateX(7px); }
+  .benefit-num { font-family:'Space Mono',monospace;font-size:2rem;font-weight:700;color:rgba(251,146,60,0.18);line-height:1;min-width:2.2rem; }
+  .benefit-item h3 { font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:.4rem;color:var(--accent3); }
+  .benefit-item p { font-size:.9rem;color:var(--text-muted);line-height:1.75; }
+  .benefit-extra { margin-top:.75rem;padding:.75rem 1rem;background:var(--surface2);border-radius:8px;font-size:.83rem;color:var(--text-soft);line-height:1.7;border-left:2px solid var(--accent3); }
+
+  /* BIDANG */
+  .fields-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem; }
+  .field-card { background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;transition:all .3s;text-align:center; }
+  .field-card:hover { border-color:var(--accent4);transform:translateY(-4px);box-shadow:0 16px 40px rgba(244,114,182,0.07); }
+  .field-icon { font-size:2.2rem;margin-bottom:.75rem;display:block; }
+  .field-card h3 { font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:.4rem;color:var(--accent4); }
+  .field-card p { font-size:.8rem;color:var(--text-muted);line-height:1.65; }
+
+  /* FORMULA TABS */
+  .formula-tabs { display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem; }
+  .ftab { padding:.4rem 1rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-muted);font-family:'Space Mono',monospace;font-size:.72rem;cursor:pointer;transition:all .2s;letter-spacing:.04em; }
+  .ftab.active { border-color:var(--accent);color:var(--accent);background:rgba(110,231,183,0.07); }
+  .formula-panel { display:none; }
+  .formula-panel.active { display:block; }
+  .formula-list { display:flex;flex-direction:column;gap:.75rem; }
+  .formula-row { display:grid;grid-template-columns:140px 1fr 1fr;gap:1rem;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;font-size:.87rem; }
+  .formula-name { font-family:'Space Mono',monospace;color:var(--accent);font-size:.82rem; }
+  .formula-syntax { font-family:'Space Mono',monospace;font-size:.78rem;color:var(--accent2); }
+  .formula-desc { color:var(--text-muted);font-size:.84rem; }
+
+  /* DEMO */
+  .calc-demo { background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2.5rem; }
+  .calc-top-label { font-size:.85rem;color:var(--text-muted);margin-bottom:1.25rem;line-height:1.7; }
+  .op-btns { display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem; }
+  .op-btn { padding:.45rem .95rem;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text-muted);font-family:'Space Mono',monospace;font-size:.78rem;cursor:pointer;transition:all .2s;letter-spacing:.02em; }
+  .op-btn.active,.op-btn:hover { border-color:var(--accent);color:var(--accent);background:rgba(110,231,183,0.07); }
+  .calc-inputs { display:grid;grid-template-columns:1fr auto 1fr auto;gap:1rem;align-items:center;margin-bottom:1.25rem; }
+  .calc-input { background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;color:var(--text);font-family:'Space Mono',monospace;font-size:1.1rem;text-align:center;transition:border-color .2s;width:100%; }
+  .calc-input:focus { outline:none;border-color:var(--accent); }
+  .calc-op { font-family:'Space Mono',monospace;font-size:1.3rem;color:var(--accent);text-align:center;min-width:1.5rem; }
+  .btn { padding:.7rem 1.5rem;border:none;border-radius:8px;background:var(--accent);color:var(--bg);font-family:'Space Mono',monospace;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.06em;white-space:nowrap; }
+  .btn:hover { opacity:.82;transform:scale(.97); }
+  .btn:disabled { opacity:.35;cursor:not-allowed; }
+  .calc-result { background:var(--surface2);border:1px solid rgba(110,231,183,0.25);border-radius:12px;padding:1.25rem 1.5rem;text-align:center;margin-bottom:1rem; }
+  .calc-result-label { font-size:.72rem;color:var(--text-muted);font-family:'Space Mono',monospace;letter-spacing:.1em;margin-bottom:.25rem; }
+  .calc-result-val { font-family:'Space Mono',monospace;font-size:2rem;font-weight:700;color:var(--accent); }
+  .calc-formula-shown { font-size:.78rem;color:var(--text-muted);margin-top:.5rem;font-family:'Space Mono',monospace; }
+  .stats-section { background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-top:1.5rem; }
+  .stats-title { font-family:'Space Mono',monospace;font-size:.72rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:1rem; }
+  .stat-bar { margin-bottom:.85rem; }
+  .stat-bar-header { display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.3rem; }
+  .stat-bar-name { color:var(--text-soft); }
+  .stat-bar-pct { color:var(--accent);font-family:'Space Mono',monospace;font-size:.75rem; }
+  .bar-track { height:6px;background:var(--surface3);border-radius:3px;overflow:hidden; }
+  .bar-fill { height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1); }
+
+  /* QUIZ */
+  .quiz-container { background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2.5rem; }
+  .quiz-progress { display:flex;gap:.4rem;margin-bottom:2rem; }
+  .quiz-dot { height:4px;flex:1;border-radius:2px;background:var(--surface2);transition:background .3s; }
+  .quiz-dot.done { background:var(--accent); }
+  .quiz-dot.active { background:var(--accent2); }
+  .quiz-q { font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:600;margin-bottom:1.5rem;line-height:1.55; }
+  .quiz-options { display:flex;flex-direction:column;gap:.7rem; }
+  .quiz-opt { padding:.95rem 1.2rem;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--text);font-size:.88rem;cursor:none;transition:all .2s;text-align:left; }
+  .quiz-opt:hover:not(:disabled) { border-color:var(--accent2);color:var(--accent2); }
+  .quiz-opt.correct { border-color:var(--accent);background:rgba(110,231,183,0.1);color:var(--accent); }
+  .quiz-opt.wrong { border-color:#f87171;background:rgba(248,113,113,0.1);color:#f87171; }
+  .quiz-opt:disabled { cursor:not-allowed; }
+  .quiz-feedback { margin-top:.9rem;padding:.75rem 1rem;border-radius:8px;font-size:.88rem;display:none;line-height:1.7; }
+  .quiz-feedback.show { display:block; }
+  .quiz-feedback.correct { background:rgba(110,231,183,0.1);color:var(--accent); }
+  .quiz-feedback.wrong { background:rgba(248,113,113,0.1);color:#f87171; }
+  .quiz-nav { display:flex;justify-content:flex-end;margin-top:1.5rem; }
+  .quiz-score { text-align:center;padding:2rem;display:none; }
+  .quiz-score.show { display:block; }
+  .score-big { font-family:'Syne',sans-serif;font-size:5rem;font-weight:800;color:var(--accent);line-height:1; }
+  .score-msg { font-size:1.05rem;color:var(--text-muted);margin-top:.5rem;margin-bottom:2rem; }
+  .score-breakdown { display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem; }
+  .score-bd-item { text-align:center; }
+  .score-bd-num { font-family:'Space Mono',monospace;font-size:1.4rem;font-weight:700;display:block; }
+  .score-bd-label { font-size:.75rem;color:var(--text-muted); }
+
+  /* FOOTER */
+  footer { border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;color:var(--text-muted);font-size:.82rem;font-family:'Space Mono',monospace;letter-spacing:.04em;max-width:1140px;margin:0 auto; }
+  footer a { color:var(--accent);text-decoration:none; }
+  footer a:hover { text-decoration:underline; }
+
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-track { background:var(--bg); }
+  ::-webkit-scrollbar-thumb { background:var(--surface3);border-radius:2px; }
+
+  @media(max-width:640px){
+    .calc-inputs { grid-template-columns:1fr 1fr; }
+    .calc-op { display:none; }
+    .formula-row { grid-template-columns:1fr;gap:.4rem; }
+    .hero-stats { gap:1.5rem; }
+    .stat-val { font-size:1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="badge"><span class="badge-dot"></span>Materi Interaktif &bull; TIK &bull; FIKTI UMSU</div>
+  <h1>Aplikasi<br><span class="hl">Pengolah</span><br>Angka</h1>
+  <p class="hero-desc">Pelajari secara lengkap pengertian, fungsi, contoh aplikasi, manfaat, bidang penggunaan, hingga referensi rumus. Dilengkapi demo interaktif dan uji pemahaman.</p>
+  <div class="hero-stats">
+    <div class="stat-item"><span class="stat-val" data-count="9">0</span><span class="stat-label">Contoh Aplikasi</span></div>
+    <div class="stat-item"><span class="stat-val" data-count="4">0</span><span class="stat-label">Fungsi Utama</span></div>
+    <div class="stat-item"><span class="stat-val" data-count="3">0</span><span class="stat-label">Manfaat Kunci</span></div>
+    <div class="stat-item"><span class="stat-val" data-count="10">0</span><span class="stat-label">Soal Kuis</span></div>
+  </div>
+  <nav class="nav-pills">
+    <a href="#pengertian" class="nav-pill">01 Pengertian</a>
+    <a href="#fungsi" class="nav-pill">02 Fungsi</a>
+    <a href="#contoh" class="nav-pill">03 Contoh Aplikasi</a>
+    <a href="#perbandingan" class="nav-pill">04 Perbandingan</a>
+    <a href="#manfaat" class="nav-pill">05 Manfaat</a>
+    <a href="#bidang" class="nav-pill">06 Bidang Penggunaan</a>
+    <a href="#formula" class="nav-pill">07 Referensi Rumus</a>
+    <a href="#demo" class="nav-pill">08 Demo</a>
+    <a href="#kuis" class="nav-pill">09 Kuis</a>
+  </nav>
+</section>
+
+<main>
+
+<!-- 01 PENGERTIAN -->
+<section class="section" id="pengertian">
+  <div class="section-header"><span class="section-num">01</span><h2>Pengertian Aplikasi Pengolah Angka</h2></div>
+  <div class="def-wrap">
+    <div class="definition-card">
+      <p><strong>Aplikasi pengolah angka</strong> adalah <strong>perangkat lunak (software)</strong> yang dirancang khusus untuk membantu pengguna dalam <strong>mengolah, menghitung, menganalisis, dan menyajikan data</strong> dalam bentuk angka. Aplikasi ini memungkinkan pembuatan tabel, grafik, dan berbagai visualisasi data yang memudahkan pemahaman serta komunikasi informasi secara efektif kepada orang lain.<br><br>
+      Seiring perkembangan teknologi yang pesat, aplikasi pengolah angka telah mengalami peningkatan fitur yang sangat signifikan. Kini aplikasi ini bukan hanya mampu melakukan operasi matematika sederhana, tetapi sudah berkembang menjadi alat yang <strong>lebih kuat dan serbaguna</strong> dalam menangani data dari berbagai bidang kehidupan — mulai dari bisnis, akademik, ilmu pengetahuan, hingga keuangan pribadi.</p>
+      <div class="key-terms">
+        <span class="key-term">Spreadsheet</span>
+        <span class="key-term">Formula / Rumus</span>
+        <span class="key-term">Visualisasi Data</span>
+        <span class="key-term">Analisis Statistik</span>
+        <span class="key-term">Tabel &amp; Grafik</span>
+        <span class="key-term">Peramalan Data</span>
+        <span class="key-term">Lembar Kerja Elektronik</span>
+      </div>
+    </div>
+    <div class="info-box">
+      💡 <strong>Tahukah kamu?</strong> Aplikasi pengolah angka pertama yang populer di dunia adalah <strong>VisiCalc</strong> (1979), yang kemudian digantikan oleh Lotus 1-2-3 di era 1980-an, dan akhirnya <strong>Microsoft Excel</strong> menjadi standar industri hingga hari ini. Konsep <em>spreadsheet</em> (lembar kerja elektronik) yang menggantikan papan tulis dan kalkulator fisik merupakan salah satu inovasi terpenting dalam sejarah komputasi.
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 02 FUNGSI -->
+<section class="section" id="fungsi">
+  <div class="section-header"><span class="section-num">02</span><h2>Fungsi Aplikasi Pengolah Angka</h2></div>
+  <p class="section-sub">Aplikasi pengolah angka memiliki banyak fungsi yang berguna dalam berbagai bidang. Klik <em>"Lihat detail"</em> pada tiap kartu untuk membaca penjelasan lebih lengkap.</p>
+  <div class="functions-grid">
+
+    <div class="func-card">
+      <div class="func-icon">🔢</div>
+      <h3>Perhitungan &amp; Analisis Data</h3>
+      <p>Memungkinkan pengguna melakukan perhitungan matematika dasar seperti penjumlahan, pengurangan, perkalian, dan pembagian. Dilengkapi fungsi statistik kompleks seperti rata-rata, median, dan deviasi standar.</p>
+      <button class="func-more-btn" onclick="toggleDetail(this)">Lihat detail →</button>
+      <div class="func-detail">Fitur kalkulasi mencakup: <strong>SUM</strong> (penjumlahan), <strong>AVERAGE</strong> (rata-rata), <strong>MIN/MAX</strong> (nilai terkecil/terbesar), <strong>COUNT</strong> (menghitung data), serta fungsi kondisional seperti <strong>IF</strong> dan <strong>SUMIF</strong>. Pengguna juga dapat membuat rumus sendiri dengan menggabungkan operator dan referensi sel secara fleksibel. Kemampuan kalkulasi ini memungkinkan analisis data yang jauh lebih cepat dibandingkan perhitungan manual.</div>
+    </div>
+
+    <div class="func-card">
+      <div class="func-icon">📈</div>
+      <h3>Pembuatan Grafik &amp; Visualisasi</h3>
+      <p>Menyediakan fitur untuk membuat berbagai jenis grafik dan visualisasi data yang memudahkan pemahaman dan presentasi informasi kepada audiens yang lebih luas.</p>
+      <button class="func-more-btn" onclick="toggleDetail(this)">Lihat detail →</button>
+      <div class="func-detail">Jenis grafik yang tersedia: <strong>Grafik Batang (Bar Chart)</strong> untuk membandingkan antar kategori; <strong>Grafik Garis (Line Chart)</strong> menampilkan tren waktu; <strong>Grafik Lingkaran (Pie Chart)</strong> menampilkan proporsi; <strong>Scatter Plot</strong> menunjukkan hubungan dua variabel; dan <strong>Grafik Area</strong> sebagai variasi grafik garis dengan area terisi. Visualisasi ini sangat membantu dalam presentasi data kepada pimpinan atau klien.</div>
+    </div>
+
+    <div class="func-card">
+      <div class="func-icon">🔄</div>
+      <h3>Pengolahan Data Lanjutan</h3>
+      <p>Memungkinkan manipulasi data yang kompleks: menggabungkan, membagi, menyortir data, serta menerapkan rumus dan fungsi matematika untuk mendapatkan hasil yang diinginkan.</p>
+      <button class="func-more-btn" onclick="toggleDetail(this)">Lihat detail →</button>
+      <div class="func-detail">Kemampuan lanjutan meliputi: <strong>Pivot Table</strong> — meringkas data besar secara dinamis; <strong>Filter &amp; Sort</strong> — menyaring dan mengurutkan data; <strong>VLOOKUP/HLOOKUP/XLOOKUP</strong> — mencari data lintas tabel; <strong>Text functions</strong> — manipulasi teks; <strong>Conditional Formatting</strong> — mewarnai sel sesuai nilai otomatis; dan <strong>Data Validation</strong> — membatasi input data sesuai aturan tertentu.</div>
+    </div>
+
+    <div class="func-card">
+      <div class="func-icon">🔮</div>
+      <h3>Analisis Regresi &amp; Peramalan</h3>
+      <p>Menggunakan metode statistik untuk memprediksi nilai-nilai masa depan berdasarkan data historis. Sangat berguna dalam bisnis, keuangan, dan penelitian ilmiah.</p>
+      <button class="func-more-btn" onclick="toggleDetail(this)">Lihat detail →</button>
+      <div class="func-detail">Fitur analitik lanjutan meliputi: <strong>Regresi Linear</strong> — menentukan hubungan linier antar variabel; <strong>FORECAST/FORECAST.ETS</strong> — memprediksi nilai masa depan; <strong>Trendline</strong> — garis tren pada grafik; <strong>Solver Add-in</strong> — optimasi multi-variabel; dan <strong>Data Analysis ToolPak</strong> — suite statistik lengkap (ANOVA, korelasi, histogram). Dengan peramalan, bisnis dapat merencanakan stok, anggaran, dan strategi ke depan secara lebih akurat.</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 03 CONTOH APLIKASI -->
+<section class="section" id="contoh">
+  <div class="section-header"><span class="section-num">03</span><h2>Contoh Aplikasi Pengolah Angka</h2></div>
+  <p class="section-sub">Berikut adalah contoh-contoh aplikasi pengolah angka yang dapat digunakan. Gunakan filter untuk menyaring berdasarkan jenis lisensi. Klik <em>"Selengkapnya"</em> untuk melihat detail tiap aplikasi.</p>
+  <div class="apps-filter">
+    <button class="filter-btn active" data-filter="all">Semua</button>
+    <button class="filter-btn" data-filter="free">Gratis</button>
+    <button class="filter-btn" data-filter="paid">Berbayar</button>
+    <button class="filter-btn" data-filter="online">Online</button>
+  </div>
+  <div class="apps-grid" id="appsGrid">
+
+    <div class="app-card" data-type="paid">
+      <span class="app-emoji">🟩</span>
+      <h3>Microsoft Excel</h3>
+      <p>Salah satu program komputer paling populer dan paling banyak digunakan di seluruh dunia untuk mengolah angka dengan berbagai fitur kuat untuk mengelola data, membuat grafik, dan menganalisis informasi.</p>
+      <button class="app-detail-toggle" onclick="toggleAppDetail(this)">+ Selengkapnya</button>
+      <div class="app-extra">Dikembangkan oleh <strong>Microsoft</strong> sejak 1985. Tersedia untuk Windows, macOS, dan versi web (Excel Online). Mendukung makro dengan VBA, pivot table, Power Query, dan Power BI. Kompatibel dengan format .xlsx, .xls, dan .csv. Standar industri di hampir semua perusahaan global. Tersedia dalam paket Microsoft 365.</div>
+      <div class="app-card-footer"><span class="app-badge badge-paid">Berbayar</span><span class="app-dev">Microsoft Corp.</span></div>
+    </div>
+
+    <div class="app-card" data-type="paid">
+      <span class="app-emoji">🧮</span>
+      <h3>Lotus 1-2-3</h3>
+      <p>Sebagai aplikasi pengolah angka yang telah ada lama, Lotus 1-2-3 tetap menjadi pilihan beberapa pengguna yang sudah familiar dengan antarmuka dan fitur-fiturnya, meskipun popularitasnya tidak setinggi Excel.</p>
+      <button class="app-detail-toggle" onclick="toggleAppDetail(this)">+ Selengkapnya</button>
+      <div class="app-extra">Dikembangkan oleh <strong>Lotus Development Corporation</strong> pada 1983, kemudian diakuisisi IBM. Merupakan spreadsheet paling dominan di era 1980-an sebelum Microsoft Excel menggesernya. Meski popularitasnya menurun drastis, masih digunakan di lingkungan bisnis tertentu yang memiliki sistem lama (legacy system).</div>
+      <div class="app-card-footer"><span class="app-badge badge-paid">Berbayar</span><span class="app-dev">IBM (eks Lotus Dev.)</span></div>
+    </div>
+
+    <div class="app-card" data-type="free">
+      <span class="app-emoji">⭐</span>
+      <h3>StarOffice Calc</h3>
+      <p>Bagian dari paket perangkat lunak StarOffice, menyediakan solusi pengolahan angka lengkap yang dapat menjadi alternatif serius untuk Excel bagi pengguna yang mencari alternatif gratis.</p>
+      <button class="app-detail-toggle" onclick="toggleAppDetail(this)">+ Selengkapnya</button>
+      <div class="app-extra">Dikembangkan oleh <strong>Sun Microsystems</strong>. StarOffice Calc mendukung format file Microsoft Office dan memiliki kemampuan yang sebanding. Kode sumber StarOffice kemudian dibuka dan menjadi dasar lahirnya OpenOffice.org yang kini dikenal luas. Merupakan tonggak penting dalam sejarah perangkat lunak open source untuk produktivitas.</div>
+      <div class="app-card-footer"><span class="app-badge badge-free">Gratis</span><span class="app-dev">Sun Microsystems</span></div>
+    </div>
+
+    <div class="app-card" data-type="free">
+      <span class="app-emoji">📗</span>
+      <h3>OpenOffice Calc</h3>
+      <p>Sebagai komponen dari paket perangkat lunak OpenOffice, menyajikan beragam fitur pengolahan angka yang serupa dengan Excel dan mendukung berbagai format file populer.</p>
+      <button class="app-detail-toggle" onclick="toggleAppDetail(this)">+ Selengkapnya</button>
+      <div class="app-extra">Dikembangkan sebagai proyek <strong>open source</strong> oleh Apache OpenOffice. Mendukung format ODS (OpenDocument Spreadsheet) dan dapat membuka file .xlsx. Tersedia untuk Windows, macOS, dan Linux. Cocok sebagai alternatif gratis di lingkungan pendidikan, pemerintahan, dan UMKM yang memiliki keterbatasan anggaran lisensi software.</div>
+      <div class="app-card-footer"><span class="app-badge badge-free">Gratis</span><span class="app-dev">Apache OpenOffice</span></div>
+    </div>
+
+    <div class="app-card" data-type="paid">
+      <span class="app-emoji">🔷</span>
+      <h3>Abacus</h3>
+      <p>Aplikasi sederhana yang dirancang khusus untuk kebutuhan pribadi dan bisnis kecil. Menyediakan fitur perhitungan dasar dan pembuatan grafik yang berguna sehari-hari.</p>
+      <button class="app-detail-toggle" onclick="toggleAppDetail(this)">+ Selengkapnya</button>
+      <div class="app-extra">Abacus berfokus pada kemudahan penggunaan dengan antarmuka yang minimalis dan intuitif. Sangat cocok untuk pengguna yang tidak membutuhkan fitur kompleks seperti makro atau pivot table. Menyediakan template siap pakai untuk anggaran rumah tangga, laporan sederhana, dan pencatatan keuangan dasar keluarga atau usaha kecil.</div>
+      <div class="app-card-footer"><span class="app-badge badge-paid">Berbayar</span><span class="app-dev">Berbagai Pengembang</span></div>
+    </div>
+
+    <div class="app-card" data-type="paid">
+      <span class="app-emoji">🍎</span>
+      <h3>Numbers (Apple)</h3>
+      <p>Dikembangkan oleh Apple untuk pengguna Mac dan iOS dengan antarmuka intuitif serta fitur-fitur pengolahan angka yang kaya, visual, dan terintegrasi dengan ekosistem Apple.</p>
+      <button class="app-detail-toggle" onclick="toggleAppDetail(this)">+ Selengkapnya</button>
+      <div class="app-extra">Numbers menonjolkan <strong>desain antarmuka yang elegan</strong> khas Apple. Mendukung template visual yang indah, kolaborasi real-time melalui iCloud, dan ekspor ke format Excel. Dapat diakses melalui Mac, iPhone, iPad, dan browser web melalui iCloud.com. Tersedia <strong>gratis</strong> untuk semua pengguna perangkat Apple.</div>
+      <div class="app-card-footer"><span class="app-badge badge-paid">Gratis (Apple)</span><span class="app-dev">Apple Inc.</span></div>
+    </div>
+
+    <div class="app-card" data-type="paid">
+      <span class="app-emoji">📊</span>
+      <h3>IBM SPSS</h3>
+      <p>Alat yang sangat berguna dalam analisis statistik dan penelitian. Menawarkan kemampuan analisis data kuat yang digunakan untuk mengurai data kompleks di dunia akademik dan bisnis.</p>
+      <button class="app-detail-toggle" onclick="toggleAppDetail(this)">+ Selengkapnya</button>
+      <div class="app-extra"><strong>SPSS (Statistical Package for the Social Sciences)</strong> diakuisisi IBM pada 2009. Digunakan luas di riset akademik, psikologi, sosiologi, dan bisnis. Fitur unggulan: analisis regresi, ANOVA, uji chi-square, factor analysis, clustering, dan machine learning. Mendukung scripting dengan Python dan R untuk analisis yang lebih fleksibel.</div>
+      <div class="app-card-footer"><span class="app-badge badge-paid">Berbayar</span><span class="app-dev">IBM Corporation</span></div>
+    </div>
+
+    <div class="app-card" data-type="free">
+      <span class="app-emoji">📘</span>
+      <h3>LibreOffice Calc</h3>
+      <p>Sebagai bagian dari paket LibreOffice, merupakan alternatif gratis dan open source untuk Excel dengan fitur yang sangat lengkap dan kompatibilitas tinggi.</p>
+      <button class="app-detail-toggle" onclick="toggleAppDetail(this)">+ Selengkapnya</button>
+      <div class="app-extra">Dikembangkan oleh <strong>The Document Foundation</strong> sebagai fork dari OpenOffice. Mendukung format ODS, XLSX, XLS, dan CSV. Tersedia di Windows, macOS, dan Linux. Fitur makro dengan LibreOffice Basic, Python, dan kompatibilitas tinggi dengan dokumen Microsoft Office. Populer di lembaga pemerintahan dan institusi pendidikan seluruh dunia.</div>
+      <div class="app-card-footer"><span class="app-badge badge-free">Gratis</span><span class="app-dev">Document Foundation</span></div>
+    </div>
+
+    <div class="app-card" data-type="online">
+      <span class="app-emoji">🌐</span>
+      <h3>Google Sheets</h3>
+      <p>Versi online dari aplikasi pengolah angka yang disediakan oleh Google. Memungkinkan pengguna bekerja secara online dan berkolaborasi dalam pengolahan data secara real-time.</p>
+      <button class="app-detail-toggle" onclick="toggleAppDetail(this)">+ Selengkapnya</button>
+      <div class="app-extra">Google Sheets merupakan bagian dari <strong>Google Workspace</strong>. Keunggulan utama adalah kolaborasi real-time tanpa instalasi software, penyimpanan otomatis di Google Drive, dan integrasi dengan Google Forms serta Apps Script untuk otomasi. Tersedia <strong>gratis</strong> dengan akun Google. Dapat mengimpor dan mengekspor file Excel (.xlsx).</div>
+      <div class="app-card-footer"><span class="app-badge badge-online">Online / Gratis</span><span class="app-dev">Google LLC</span></div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 04 PERBANDINGAN -->
+<section class="section" id="perbandingan">
+  <div class="section-header"><span class="section-num">04</span><h2>Perbandingan Aplikasi</h2></div>
+  <p class="section-sub">Tabel berikut membandingkan fitur-fitur utama dari aplikasi pengolah angka yang paling banyak digunakan, agar kamu dapat memilih yang paling sesuai dengan kebutuhanmu.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Aplikasi</th>
+          <th>Gratis</th>
+          <th>Offline</th>
+          <th>Online / Cloud</th>
+          <th>Kolaborasi</th>
+          <th>Makro / Script</th>
+          <th>Statistik Lanjutan</th>
+          <th>Lintas Platform</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Microsoft Excel</strong></td><td><span class="cross">✗</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓ VBA</span></td><td><span class="check">✓ Lanjutan</span></td><td><span class="check">✓</span></td></tr>
+        <tr><td><strong>Google Sheets</strong></td><td><span class="check">✓</span></td><td><span class="partial">Terbatas</span></td><td><span class="check">✓</span></td><td><span class="check">✓ Real-time</span></td><td><span class="check">✓ Apps Script</span></td><td><span class="partial">Dasar</span></td><td><span class="check">✓</span></td></tr>
+        <tr><td><strong>LibreOffice Calc</strong></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="cross">✗</span></td><td><span class="partial">Terbatas</span></td><td><span class="check">✓ Basic/Python</span></td><td><span class="partial">Dasar</span></td><td><span class="check">✓</span></td></tr>
+        <tr><td><strong>IBM SPSS</strong></td><td><span class="cross">✗</span></td><td><span class="check">✓</span></td><td><span class="partial">Terbatas</span></td><td><span class="cross">✗</span></td><td><span class="check">✓ Python/R</span></td><td><span class="check">✓ Sangat Lanjutan</span></td><td><span class="check">✓</span></td></tr>
+        <tr><td><strong>Numbers (Apple)</strong></td><td><span class="check">✓ (Apple)</span></td><td><span class="check">✓</span></td><td><span class="check">✓ iCloud</span></td><td><span class="check">✓</span></td><td><span class="partial">Terbatas</span></td><td><span class="partial">Dasar</span></td><td><span class="partial">Hanya Apple</span></td></tr>
+        <tr><td><strong>OpenOffice Calc</strong></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="check">✓ Basic</span></td><td><span class="partial">Dasar</span></td><td><span class="check">✓</span></td></tr>
+        <tr><td><strong>Lotus 1-2-3</strong></td><td><span class="cross">✗</span></td><td><span class="check">✓</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="partial">Terbatas</span></td><td><span class="partial">Dasar</span></td><td><span class="partial">Terbatas</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 05 MANFAAT -->
+<section class="section" id="manfaat">
+  <div class="section-header"><span class="section-num">05</span><h2>Manfaat Aplikasi Pengolah Angka</h2></div>
+  <p class="section-sub">Penggunaan aplikasi pengolah angka memberikan berbagai manfaat nyata dalam kehidupan sehari-hari, dunia kerja, maupun dunia akademik. Dalam dunia yang semakin terhubung dan berdata, aplikasi ini menjadi alat yang tak ternilai harganya.</p>
+  <div class="benefits-list">
+
+    <div class="benefit-item">
+      <div class="benefit-num">01</div>
+      <div>
+        <h3>Efisiensi dalam Pengolahan Data</h3>
+        <p>Aplikasi ini menghemat waktu dan usaha dalam mengolah data secara manual. Perhitungan otomatis dan fungsi formula membantu mengurangi risiko kesalahan manusia (<em>human error</em>) secara signifikan dalam pekerjaan sehari-hari.</p>
+        <div class="benefit-extra">Bayangkan menghitung nilai rata-rata 500 siswa secara manual — bisa memakan waktu berjam-jam. Dengan rumus <code>=AVERAGE()</code> di aplikasi pengolah angka, proses yang sama selesai dalam hitungan detik. Otomasi ini juga berlaku untuk laporan keuangan bulanan, rekap absensi, atau inventaris barang. Dengan begitu, waktu dan tenaga dapat dialokasikan untuk pekerjaan yang lebih bernilai.</div>
+      </div>
+    </div>
+
+    <div class="benefit-item">
+      <div class="benefit-num">02</div>
+      <div>
+        <h3>Analisis yang Lebih Mendalam</h3>
+        <p>Dengan kemampuan membuat grafik dan visualisasi, pengguna dapat dengan mudah menganalisis pola-pola dan tren dalam data yang sulit dipahami dalam bentuk angka mentah semata.</p>
+        <div class="benefit-extra">Grafik garis yang menampilkan pertumbuhan penjualan selama 12 bulan jauh lebih mudah dipahami dibandingkan deretan angka di tabel. Visualisasi membantu pengambil keputusan untuk segera menangkap informasi penting, mengidentifikasi anomali, dan mengambil tindakan yang tepat berdasarkan data. Analisis regresi juga memungkinkan prediksi tren ke depan.</div>
+      </div>
+    </div>
+
+    <div class="benefit-item">
+      <div class="benefit-num">03</div>
+      <div>
+        <h3>Kolaborasi yang Mudah</h3>
+        <p>Banyak aplikasi pengolah angka modern memungkinkan kolaborasi tim secara <em>real-time</em>, memudahkan berbagi informasi dan bekerja bersama dalam mengelola data dari lokasi mana saja di seluruh dunia.</p>
+        <div class="benefit-extra">Google Sheets dan Excel Online memungkinkan beberapa orang mengedit file yang sama secara bersamaan. Perubahan langsung terlihat oleh semua pengguna, komentar bisa ditambahkan pada sel tertentu, dan riwayat revisi tercatat otomatis — sangat ideal untuk tim yang bekerja secara remote, lintas kantor, atau lintas negara tanpa perlu mengirim file bolak-balik via email.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 06 BIDANG PENGGUNAAN -->
+<section class="section" id="bidang">
+  <div class="section-header"><span class="section-num">06</span><h2>Bidang Penggunaan</h2></div>
+  <p class="section-sub">Dari pembuatan tabel hingga analisis data yang mendalam, aplikasi pengolah angka memainkan peran penting dalam membantu kita mengelola informasi di berbagai bidang kehidupan.</p>
+  <div class="fields-grid">
+    <div class="field-card"><span class="field-icon">🏢</span><h3>Bisnis &amp; Keuangan</h3><p>Laporan keuangan, proyeksi anggaran, analisis biaya dan pendapatan, neraca, laporan laba rugi, dan analisis investasi perusahaan.</p></div>
+    <div class="field-card"><span class="field-icon">🎓</span><h3>Pendidikan</h3><p>Rekap nilai siswa, jadwal pelajaran, statistik kehadiran, pengolahan data penelitian, dan tugas akhir atau skripsi mahasiswa.</p></div>
+    <div class="field-card"><span class="field-icon">🔬</span><h3>Penelitian &amp; Sains</h3><p>Pengolahan data eksperimen, analisis statistik uji hipotesis, visualisasi hasil penelitian, dan pembuatan model prediktif ilmiah.</p></div>
+    <div class="field-card"><span class="field-icon">🏥</span><h3>Kesehatan</h3><p>Rekam medis pasien, analisis data epidemiologi, manajemen stok obat dan alkes, serta laporan statistik rumah sakit dan klinik.</p></div>
+    <div class="field-card"><span class="field-icon">🏗️</span><h3>Teknik &amp; Konstruksi</h3><p>Estimasi biaya proyek, perhitungan kebutuhan material, manajemen anggaran konstruksi, dan penjadwalan pekerjaan lapangan.</p></div>
+    <div class="field-card"><span class="field-icon">🛒</span><h3>Ritel &amp; Inventaris</h3><p>Manajemen stok barang, pencatatan penjualan harian, analisis produk terlaris, dan peramalan kebutuhan pengadaan barang.</p></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 07 REFERENSI RUMUS -->
+<section class="section" id="formula">
+  <div class="section-header"><span class="section-num">07</span><h2>Referensi Rumus Populer</h2></div>
+  <p class="section-sub">Berikut rumus-rumus yang sering digunakan dalam aplikasi pengolah angka (khususnya Microsoft Excel dan Google Sheets). Pilih kategori untuk melihat rumus yang relevan.</p>
+  <div class="formula-tabs">
+    <button class="ftab active" data-panel="matematika">Matematika</button>
+    <button class="ftab" data-panel="statistik">Statistik</button>
+    <button class="ftab" data-panel="logika">Logika &amp; Pencarian</button>
+    <button class="ftab" data-panel="teks">Teks &amp; Tanggal</button>
+  </div>
+
+  <div class="formula-panel active" id="panel-matematika">
+    <div class="formula-list">
+      <div class="formula-row"><span class="formula-name">SUM</span><span class="formula-syntax">=SUM(A1:A10)</span><span class="formula-desc">Menjumlahkan semua angka dalam rentang sel yang ditentukan.</span></div>
+      <div class="formula-row"><span class="formula-name">PRODUCT</span><span class="formula-syntax">=PRODUCT(A1:A5)</span><span class="formula-desc">Mengalikan semua nilai dalam rentang sel yang ditentukan.</span></div>
+      <div class="formula-row"><span class="formula-name">SUMIF</span><span class="formula-syntax">=SUMIF(A1:A10,">50",B1:B10)</span><span class="formula-desc">Menjumlahkan sel yang memenuhi kriteria tertentu yang ditentukan.</span></div>
+      <div class="formula-row"><span class="formula-name">ABS</span><span class="formula-syntax">=ABS(A1)</span><span class="formula-desc">Mengembalikan nilai absolut (nilai mutlak tanpa tanda negatif) dari angka.</span></div>
+      <div class="formula-row"><span class="formula-name">ROUND</span><span class="formula-syntax">=ROUND(A1, 2)</span><span class="formula-desc">Membulatkan angka ke jumlah desimal yang ditentukan.</span></div>
+      <div class="formula-row"><span class="formula-name">POWER</span><span class="formula-syntax">=POWER(A1, 3)</span><span class="formula-desc">Menghitung nilai pangkat (eksponen) dari sebuah angka.</span></div>
+      <div class="formula-row"><span class="formula-name">SQRT</span><span class="formula-syntax">=SQRT(A1)</span><span class="formula-desc">Menghitung akar kuadrat dari suatu angka positif.</span></div>
+      <div class="formula-row"><span class="formula-name">MOD</span><span class="formula-syntax">=MOD(A1, 3)</span><span class="formula-desc">Menghitung sisa hasil pembagian (modulo) dari dua angka.</span></div>
+    </div>
+  </div>
+
+  <div class="formula-panel" id="panel-statistik">
+    <div class="formula-list">
+      <div class="formula-row"><span class="formula-name">AVERAGE</span><span class="formula-syntax">=AVERAGE(A1:A10)</span><span class="formula-desc">Menghitung rata-rata aritmatika dari sekumpulan nilai.</span></div>
+      <div class="formula-row"><span class="formula-name">MEDIAN</span><span class="formula-syntax">=MEDIAN(A1:A10)</span><span class="formula-desc">Mengembalikan nilai tengah dari sekumpulan data yang diurutkan.</span></div>
+      <div class="formula-row"><span class="formula-name">MODE</span><span class="formula-syntax">=MODE(A1:A10)</span><span class="formula-desc">Mengembalikan nilai yang paling sering muncul dalam kumpulan data.</span></div>
+      <div class="formula-row"><span class="formula-name">STDEV</span><span class="formula-syntax">=STDEV(A1:A10)</span><span class="formula-desc">Menghitung deviasi standar dari sekumpulan data sampel.</span></div>
+      <div class="formula-row"><span class="formula-name">MAX / MIN</span><span class="formula-syntax">=MAX(A1:A10)</span><span class="formula-desc">Mengembalikan nilai terbesar (MAX) atau terkecil (MIN) dalam rentang.</span></div>
+      <div class="formula-row"><span class="formula-name">COUNT</span><span class="formula-syntax">=COUNT(A1:A10)</span><span class="formula-desc">Menghitung jumlah sel yang berisi data numerik (angka).</span></div>
+      <div class="formula-row"><span class="formula-name">CORREL</span><span class="formula-syntax">=CORREL(A1:A10,B1:B10)</span><span class="formula-desc">Menghitung koefisien korelasi antara dua kumpulan data.</span></div>
+      <div class="formula-row"><span class="formula-name">PERCENTILE</span><span class="formula-syntax">=PERCENTILE(A1:A10,0.9)</span><span class="formula-desc">Mengembalikan nilai persentil ke-k dari sekumpulan data.</span></div>
+    </div>
+  </div>
+
+  <div class="formula-panel" id="panel-logika">
+    <div class="formula-list">
+      <div class="formula-row"><span class="formula-name">IF</span><span class="formula-syntax">=IF(A1>60,"Lulus","Gagal")</span><span class="formula-desc">Mengembalikan nilai berbeda berdasarkan kondisi benar atau salah.</span></div>
+      <div class="formula-row"><span class="formula-name">AND</span><span class="formula-syntax">=AND(A1>0,B1<100)</span><span class="formula-desc">Mengembalikan TRUE jika SEMUA kondisi yang diperiksa bernilai benar.</span></div>
+      <div class="formula-row"><span class="formula-name">OR</span><span class="formula-syntax">=OR(A1="Ya",B1="Yes")</span><span class="formula-desc">Mengembalikan TRUE jika SALAH SATU kondisi yang diperiksa bernilai benar.</span></div>
+      <div class="formula-row"><span class="formula-name">IFS</span><span class="formula-syntax">=IFS(A1>90,"A",A1>80,"B",A1>70,"C")</span><span class="formula-desc">Memeriksa beberapa kondisi berurutan — versi modern IF bertingkat.</span></div>
+      <div class="formula-row"><span class="formula-name">IFERROR</span><span class="formula-syntax">=IFERROR(A1/B1,0)</span><span class="formula-desc">Menangkap error dan mengembalikan nilai alternatif jika terjadi error.</span></div>
+      <div class="formula-row"><span class="formula-name">VLOOKUP</span><span class="formula-syntax">=VLOOKUP(A1,B:D,2,0)</span><span class="formula-desc">Mencari nilai di kolom pertama tabel dan mengembalikan nilai dari kolom lain.</span></div>
+      <div class="formula-row"><span class="formula-name">XLOOKUP</span><span class="formula-syntax">=XLOOKUP(A1,B:B,C:C)</span><span class="formula-desc">Versi modern VLOOKUP — lebih fleksibel dan mendukung pencarian dua arah.</span></div>
+    </div>
+  </div>
+
+  <div class="formula-panel" id="panel-teks">
+    <div class="formula-list">
+      <div class="formula-row"><span class="formula-name">CONCATENATE</span><span class="formula-syntax">=CONCATENATE(A1," ",B1)</span><span class="formula-desc">Menggabungkan dua teks atau lebih menjadi satu string karakter.</span></div>
+      <div class="formula-row"><span class="formula-name">LEFT / RIGHT</span><span class="formula-syntax">=LEFT(A1,5)</span><span class="formula-desc">Mengambil sejumlah karakter dari sisi kiri atau kanan sebuah teks.</span></div>
+      <div class="formula-row"><span class="formula-name">MID</span><span class="formula-syntax">=MID(A1,3,4)</span><span class="formula-desc">Mengambil sejumlah karakter dari posisi tertentu di tengah sebuah teks.</span></div>
+      <div class="formula-row"><span class="formula-name">LEN</span><span class="formula-syntax">=LEN(A1)</span><span class="formula-desc">Menghitung total jumlah karakter dalam sebuah string teks.</span></div>
+      <div class="formula-row"><span class="formula-name">UPPER / LOWER</span><span class="formula-syntax">=UPPER(A1)</span><span class="formula-desc">Mengubah semua huruf menjadi kapital (UPPER) atau huruf kecil (LOWER).</span></div>
+      <div class="formula-row"><span class="formula-name">TRIM</span><span class="formula-syntax">=TRIM(A1)</span><span class="formula-desc">Menghapus spasi yang tidak perlu di awal, tengah berulang, dan akhir teks.</span></div>
+      <div class="formula-row"><span class="formula-name">TODAY / NOW</span><span class="formula-syntax">=TODAY()</span><span class="formula-desc">Mengembalikan tanggal hari ini (TODAY) atau tanggal dan waktu sekarang (NOW).</span></div>
+      <div class="formula-row"><span class="formula-name">DATEDIF</span><span class="formula-syntax">=DATEDIF(A1,B1,"D")</span><span class="formula-desc">Menghitung selisih antara dua tanggal dalam satuan hari, bulan, atau tahun.</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 08 DEMO -->
+<section class="section" id="demo">
+  <div class="section-header"><span class="section-num">08</span><h2>Demo Interaktif</h2></div>
+  <div class="calc-demo">
+    <p class="calc-top-label">Coba simulasikan fungsi dasar aplikasi pengolah angka di bawah ini. Pilih operasi, masukkan angka, dan lihat hasilnya secara langsung — seperti saat menggunakan rumus di Excel atau Google Sheets!</p>
+    <div class="op-btns">
+      <button class="op-btn active" data-op="+" data-label="= SUM">➕ Tambah</button>
+      <button class="op-btn" data-op="-" data-label="= Pengurangan">➖ Kurang</button>
+      <button class="op-btn" data-op="*" data-label="= PRODUCT">✖️ Kali</button>
+      <button class="op-btn" data-op="/" data-label="= Pembagian">➗ Bagi</button>
+      <button class="op-btn" data-op="avg" data-label="= AVERAGE">📊 Rata-rata</button>
+      <button class="op-btn" data-op="pow" data-label="= POWER">⬆️ Pangkat</button>
+      <button class="op-btn" data-op="sqrt" data-label="= SQRT">√ Akar</button>
+      <button class="op-btn" data-op="mod" data-label="= MOD">% Modulo</button>
+    </div>
+    <div class="calc-inputs">
+      <input class="calc-input" type="number" id="numA" value="10" placeholder="Angka 1">
+      <div class="calc-op" id="opSymbol">+</div>
+      <input class="calc-input" type="number" id="numB" value="5" placeholder="Angka 2">
+      <button class="btn" onclick="calculate()">=</button>
+    </div>
+    <div class="calc-result">
+      <div class="calc-result-label">HASIL</div>
+      <div class="calc-result-val" id="calcResult">15</div>
+      <div class="calc-formula-shown" id="formulaShown">= 10 + 5</div>
+    </div>
+    <div class="stats-section">
+      <div class="stats-title">📈 Estimasi Popularitas Aplikasi Pengolah Angka Global</div>
+      <div class="stat-bar"><div class="stat-bar-header"><span class="stat-bar-name">Google Sheets</span><span class="stat-bar-pct">~900 Juta Pengguna</span></div><div class="bar-track"><div class="bar-fill" data-width="98" style="background:linear-gradient(90deg,var(--accent2),var(--accent4))"></div></div></div>
+      <div class="stat-bar"><div class="stat-bar-header"><span class="stat-bar-name">Microsoft Excel</span><span class="stat-bar-pct">~750 Juta Pengguna</span></div><div class="bar-track"><div class="bar-fill" data-width="90"></div></div></div>
+      <div class="stat-bar"><div class="stat-bar-header"><span class="stat-bar-name">LibreOffice Calc</span><span class="stat-bar-pct">~200 Juta Unduhan</span></div><div class="bar-track"><div class="bar-fill" data-width="50" style="background:linear-gradient(90deg,var(--accent3),var(--accent))"></div></div></div>
+      <div class="stat-bar"><div class="stat-bar-header"><span class="stat-bar-name">Numbers (Apple)</span><span class="stat-bar-pct">~100 Juta Perangkat</span></div><div class="bar-track"><div class="bar-fill" data-width="35" style="background:linear-gradient(90deg,#94a3b8,var(--accent2))"></div></div></div>
+      <div class="stat-bar"><div class="stat-bar-header"><span class="stat-bar-name">IBM SPSS</span><span class="stat-bar-pct">~3 Juta Pengguna Akademik</span></div><div class="bar-track"><div class="bar-fill" data-width="20" style="background:linear-gradient(90deg,var(--accent4),var(--accent2))"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 09 KUIS -->
+<section class="section" id="kuis">
+  <div class="section-header"><span class="section-num">09</span><h2>Uji Pemahaman</h2></div>
+  <p class="section-sub">Jawab 10 pertanyaan berikut untuk mengukur seberapa baik pemahamanmu tentang Aplikasi Pengolah Angka. Setiap jawaban disertai penjelasan.</p>
+  <div class="quiz-container">
+    <div class="quiz-progress" id="quizProgress"></div>
+    <div id="quizBody">
+      <div class="quiz-q" id="quizQ"></div>
+      <div class="quiz-options" id="quizOpts"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="quiz-nav"><button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Selanjutnya →</button></div>
+    </div>
+    <div class="quiz-score" id="quizScore">
+      <div class="score-big" id="scoreVal"></div>
+      <div class="score-msg" id="scoreMsg"></div>
+      <div class="score-breakdown">
+        <div class="score-bd-item"><span class="score-bd-num" id="bdBenar" style="color:var(--accent)">0</span><span class="score-bd-label">✅ Benar</span></div>
+        <div class="score-bd-item"><span class="score-bd-num" id="bdSalah" style="color:#f87171">0</span><span class="score-bd-label">❌ Salah</span></div>
+        <div class="score-bd-item"><span class="score-bd-num" id="bdPersen" style="color:var(--accent2)">0%</span><span class="score-bd-label">📊 Skor</span></div>
+      </div>
+      <button class="btn" onclick="resetQuiz()">🔄 Ulangi Kuis</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Materi disusun berdasarkan referensi dari <a href="https://fikti.umsu.ac.id/aplikasi-pengolah-angka-pengertian-fungsi-dan-contohnya/" target="_blank">FIKTI UMSU</a> &bull; Dibuat sebagai media pembelajaran interaktif &bull; 2025</p>
+</footer>
+
+<script>
+// CURSOR — aktif hanya di perangkat desktop (pointer: fine = mouse)
+const isDesktop = window.matchMedia('(pointer: fine)').matches;
+const cursor=document.getElementById('cursor');
+const ring=document.getElementById('cursorRing');
+if(isDesktop){
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{
+    mx=e.clientX;my=e.clientY;
+    cursor.style.left=(mx-5)+'px';cursor.style.top=(my-5)+'px';
+  });
+  (function animRing(){
+    rx+=(mx-rx)*.12;ry+=(my-ry)*.12;
+    ring.style.left=(rx-17)+'px';ring.style.top=(ry-17)+'px';
+    requestAnimationFrame(animRing);
+  })();
+} else {
+  // Mobile: sembunyikan elemen cursor & kembalikan cursor default
+  if(cursor) cursor.style.display='none';
+  if(ring) ring.style.display='none';
+}
+
+// INTERSECTION OBSERVER (sections)
+const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.08});
+document.querySelectorAll('.section').forEach(s=>io.observe(s));
+
+// COUNT ANIMATION
+const countObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const target=+e.target.dataset.count;let cur=0;
+      const step=Math.ceil(target/30);
+      const t=setInterval(()=>{cur+=step;if(cur>=target){cur=target;clearInterval(t);}e.target.textContent=cur;},40);
+      countObs.unobserve(e.target);
+    }
+  });
+},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>countObs.observe(el));
+
+// SMOOTH SCROLL
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth'});}));
+
+// FUNC DETAIL TOGGLE
+function toggleDetail(btn){const d=btn.nextElementSibling;d.classList.toggle('open');btn.textContent=d.classList.contains('open')?'Tutup ←':'Lihat detail →';}
+
+// APP FILTER
+document.querySelectorAll('.filter-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const f=btn.dataset.filter;
+  document.querySelectorAll('.app-card').forEach(c=>{c.style.display=(f==='all'||c.dataset.type===f)?'flex':'none';});
+}));
+
+// APP DETAIL TOGGLE
+function toggleAppDetail(btn){const e=btn.nextElementSibling;e.classList.toggle('open');btn.textContent=e.classList.contains('open')?'− Tutup':'+ Selengkapnya';}
+
+// FORMULA TABS
+document.querySelectorAll('.ftab').forEach(tab=>tab.addEventListener('click',()=>{
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.formula-panel').forEach(p=>p.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('panel-'+tab.dataset.panel).classList.add('active');
+}));
+
+// CALCULATOR
+let currentOp='+';
+const opSymbols={'+':'+','-':'−','*':'×','/':'÷','avg':'avg','pow':'^','sqrt':'√','mod':'mod'};
+document.querySelectorAll('.op-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.op-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentOp=btn.dataset.op;
+    document.getElementById('opSymbol').textContent=opSymbols[currentOp]||currentOp;
+    calculate();
+  });
+});
+document.getElementById('numA').addEventListener('input',calculate);
+document.getElementById('numB').addEventListener('input',calculate);
+
+function calculate(){
+  const a=parseFloat(document.getElementById('numA').value)||0;
+  const b=parseFloat(document.getElementById('numB').value)||0;
+  let result,fs;
+  switch(currentOp){
+    case '+':result=a+b;fs=`= ${a} + ${b}`;break;
+    case '-':result=a-b;fs=`= ${a} − ${b}`;break;
+    case '*':result=a*b;fs=`= ${a} × ${b}`;break;
+    case '/':result=b!==0?(a/b).toFixed(6):'Error: ÷ 0';fs=b!==0?`= ${a} ÷ ${b}`:'';break;
+    case 'avg':result=((a+b)/2).toFixed(4);fs=`= AVERAGE(${a}, ${b})`;break;
+    case 'pow':result=Math.pow(a,b).toFixed(6);fs=`= POWER(${a}, ${b})`;break;
+    case 'sqrt':result=a>=0?Math.sqrt(a).toFixed(6):'Error: √ negatif';fs=a>=0?`= SQRT(${a})`:'';break;
+    case 'mod':result=b!==0?(a%b):'Error: mod 0';fs=b!==0?`= MOD(${a}, ${b})`:'';break;
+  }
+  document.getElementById('calcResult').textContent=result;
+  document.getElementById('formulaShown').textContent=fs||'';
+}
+calculate();
+
+// BAR ANIMATION
+const barObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.style.width=e.target.dataset.width+'%';barObs.unobserve(e.target);}});},{threshold:.3});
+document.querySelectorAll('.bar-fill').forEach(b=>barObs.observe(b));
+
+// QUIZ
+const questions=[
+  {q:"Apa yang dimaksud dengan aplikasi pengolah angka?",opts:["Perangkat lunak untuk membuat dokumen teks","Perangkat lunak untuk mengolah, menghitung, dan menganalisis data angka","Aplikasi untuk mengedit foto dan gambar","Program untuk memutar video dan musik"],correct:1,explain:"Aplikasi pengolah angka adalah perangkat lunak yang dirancang untuk mengolah, menghitung, menganalisis, dan menyajikan data dalam bentuk angka — berbeda dengan pengolah kata (dokumen teks) atau pengolah gambar."},
+  {q:"Manakah yang BUKAN merupakan fungsi utama aplikasi pengolah angka?",opts:["Perhitungan dan analisis data","Pembuatan grafik dan visualisasi","Pengeditan foto dan desain grafis","Analisis regresi dan peramalan"],correct:2,explain:"Pengeditan foto/desain grafis adalah fungsi aplikasi pengolah gambar (seperti Adobe Photoshop). Fungsi pengolah angka berfokus pada kalkulasi, visualisasi data, dan analisis statistik."},
+  {q:"Aplikasi pengolah angka yang dikembangkan oleh Apple khusus untuk pengguna Mac dan iOS adalah?",opts:["Microsoft Excel","Google Sheets","Numbers","LibreOffice Calc"],correct:2,explain:"Numbers adalah aplikasi pengolah angka yang dikembangkan Apple, tersedia untuk Mac, iPhone, iPad, dan browser (iCloud). Dikenal dengan antarmuka visual yang elegan dan intuitif khas ekosistem Apple."},
+  {q:"Keunggulan utama Google Sheets dibandingkan aplikasi pengolah angka desktop adalah?",opts:["Fitur makro yang lebih canggih","Analisis statistik yang lebih mendalam","Kolaborasi real-time dan penyimpanan otomatis di cloud","Antarmuka yang lebih sederhana"],correct:2,explain:"Google Sheets unggul dalam kolaborasi real-time: beberapa pengguna dapat mengedit file yang sama secara bersamaan, dan semua perubahan tersimpan otomatis di Google Drive."},
+  {q:"IBM SPSS terutama digunakan untuk keperluan apa?",opts:["Membuat presentasi slide","Analisis statistik dan penelitian ilmiah","Mengelola email dan kalender","Pembuatan dan desain website"],correct:1,explain:"IBM SPSS (Statistical Package for the Social Sciences) adalah alat analisis statistik tingkat lanjut yang digunakan luas di riset akademik, psikologi, sosiologi, kesehatan, dan bisnis."},
+  {q:"Rumus Excel manakah yang digunakan untuk menghitung nilai rata-rata?",opts:["=SUM(A1:A10)","=COUNT(A1:A10)","=AVERAGE(A1:A10)","=MEDIAN(A1:A10)"],correct:2,explain:"=AVERAGE(A1:A10) menghitung rata-rata aritmatika dari semua nilai dalam rentang A1 hingga A10. SUM menjumlahkan, COUNT menghitung jumlah sel, dan MEDIAN mengembalikan nilai tengah data."},
+  {q:"LibreOffice Calc dikembangkan oleh organisasi bernama?",opts:["Microsoft Corporation","Google LLC","The Document Foundation","Apache OpenOffice"],correct:2,explain:"LibreOffice Calc dikembangkan oleh The Document Foundation sebagai proyek open source — fork dari OpenOffice.org yang bertujuan memberikan alternatif gratis berkualitas tinggi untuk Microsoft Office."},
+  {q:"Fungsi VLOOKUP dalam aplikasi pengolah angka digunakan untuk?",opts:["Menghitung jumlah sel yang berisi teks","Mencari nilai di kolom pertama tabel dan mengembalikan nilai dari kolom lain","Membulatkan angka ke desimal tertentu","Menggabungkan teks dari beberapa sel"],correct:1,explain:"VLOOKUP (Vertical Lookup) mencari nilai tertentu di kolom pertama sebuah tabel, kemudian mengembalikan nilai dari kolom lain pada baris yang sama. Berguna untuk database dan tabel referensi."},
+  {q:"Aplikasi pengolah angka pertama yang populer di dunia adalah?",opts:["Microsoft Excel","VisiCalc","Lotus 1-2-3","IBM SPSS"],correct:1,explain:"VisiCalc (1979) adalah aplikasi spreadsheet pertama yang populer, dikembangkan oleh Dan Bricklin dan Bob Frankston. Setelah itu Lotus 1-2-3 mendominasi tahun 1980-an, sebelum akhirnya Excel menjadi standar industri."},
+  {q:"Manfaat aplikasi pengolah angka dalam konteks kerja tim adalah?",opts:["Membuat desain laporan lebih indah","Mengurangi kebutuhan akan koneksi internet","Memungkinkan kolaborasi real-time sehingga beberapa orang dapat mengedit file secara bersamaan","Mengenkripsi data agar lebih aman dari peretas"],correct:2,explain:"Salah satu manfaat besar aplikasi pengolah angka modern (Google Sheets, Excel Online) adalah kolaborasi real-time: beberapa anggota tim bisa mengedit file yang sama dari lokasi berbeda, dengan perubahan yang langsung terlihat oleh semua pihak."}
+];
+
+let curQ=0,score=0,answered=false;
+
+function initQuiz(){
+  curQ=0;score=0;answered=false;
+  const prog=document.getElementById('quizProgress');
+  prog.innerHTML='';
+  questions.forEach((_,i)=>{const dot=document.createElement('div');dot.className='quiz-dot'+(i===0?' active':'');dot.id='dot'+i;prog.appendChild(dot);});
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q=questions[curQ];
+  document.getElementById('quizQ').textContent=`${curQ+1}/${questions.length} — ${q.q}`;
+  const opts=document.getElementById('quizOpts');
+  opts.innerHTML='';
+  q.opts.forEach((opt,i)=>{const btn=document.createElement('button');btn.className='quiz-opt';btn.textContent=opt;btn.onclick=()=>selectAnswer(i);opts.appendChild(btn);});
+  document.getElementById('quizFeedback').className='quiz-feedback';
+  document.getElementById('quizFeedback').textContent='';
+  document.getElementById('nextBtn').disabled=true;
+  document.getElementById('nextBtn').textContent='Selanjutnya →';
+  answered=false;
+}
+
+function selectAnswer(i){
+  if(answered)return;
+  answered=true;
+  const q=questions[curQ];
+  const opts=document.querySelectorAll('.quiz-opt');
+  opts.forEach(o=>o.disabled=true);
+  const ok=i===q.correct;
+  opts[i].classList.add(ok?'correct':'wrong');
+  if(!ok)opts[q.correct].classList.add('correct');
+  if(ok)score++;
+  const fb=document.getElementById('quizFeedback');
+  fb.className='quiz-feedback '+(ok?'correct':'wrong')+' show';
+  fb.textContent=(ok?'✅ Benar! ':'❌ Kurang tepat. ')+q.explain;
+  document.getElementById('dot'+curQ).classList.add('done');
+  const nb=document.getElementById('nextBtn');
+  nb.disabled=false;
+  nb.textContent=curQ<questions.length-1?'Selanjutnya →':'Lihat Hasil 🏁';
+}
+
+function nextQuestion(){
+  curQ++;
+  if(curQ>=questions.length){showScore();return;}
+  document.getElementById('dot'+curQ).classList.add('active');
+  renderQuestion();
+}
+
+function showScore(){
+  document.getElementById('quizBody').style.display='none';
+  document.getElementById('quizScore').className='quiz-score show';
+  const pct=Math.round(score/questions.length*100);
+  document.getElementById('scoreVal').textContent=`${score}/${questions.length}`;
+  document.getElementById('bdBenar').textContent=score;
+  document.getElementById('bdSalah').textContent=questions.length-score;
+  document.getElementById('bdPersen').textContent=pct+'%';
+  let msg;
+  if(pct===100)msg='🏆 Sempurna! Kamu benar-benar menguasai materi ini!';
+  else if(pct>=80)msg='🎉 Sangat bagus! Pemahaman kamu sudah sangat baik.';
+  else if(pct>=60)msg='👍 Cukup baik! Pelajari kembali bagian yang belum dipahami.';
+  else if(pct>=40)msg='📚 Terus semangat! Coba baca ulang materinya ya.';
+  else msg='💪 Jangan menyerah! Pelajari lagi dari awal dan ulangi kuis.';
+  document.getElementById('scoreMsg').textContent=msg;
+}
+
+function resetQuiz(){
+  document.getElementById('quizBody').style.display='block';
+  document.getElementById('quizScore').className='quiz-score';
+  initQuiz();
+}
+
+initQuiz();
+</script>
+</body>
+</html>
